@@ -21,8 +21,9 @@ const technicianSchema = new mongoose.Schema({
   jobsCompleted: { type: Number, default: 0 },
   rating:        { type: Number, default: 4.5 },
   status:        { type: String, enum: ['Available','On Assignment','Leave','Inactive'], default: 'Available' },
-  documents:     { type: [techDocSchema], default: [] },
-  verified:      { type: Boolean, default: false },
+  documents:        { type: [techDocSchema], default: [] },
+  verified:         { type: Boolean, default: false },
+  assignedCustomers:{ type: [{ type: require('mongoose').Schema.Types.ObjectId, ref: 'Customer' }], default: [] },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Technician', technicianSchema);

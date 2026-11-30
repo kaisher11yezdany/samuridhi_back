@@ -23,7 +23,7 @@ router.get('/', auth, async (req, res) => {
     const scope = getScope(req.user, 'breakdown', 'view');
     if (scope === 'none') return res.json([]);
     const filter = scope === 'own' ? { assignedUsers: req.user.id } : {};
-    res.json(await Breakdown.find(filter).sort({ createdAt: -1 }));
+    res.json(await Breakdown.find(filter).populate('assignedTechnician', 'techId name mobile').sort({ createdAt: -1 }));
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 

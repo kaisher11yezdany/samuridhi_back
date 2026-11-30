@@ -3,6 +3,7 @@ const path    = require('path');
 const fs      = require('fs');
 const multer  = require('multer');
 const Technician = require('../models/Technician');
+const Customer   = require('../models/Customer');
 const auth = require('../middleware/auth');
 const router = express.Router();
 
@@ -15,8 +16,21 @@ const storage = multer.diskStorage({
 const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 } });
 
 router.get('/', auth, async (req, res) => {
-  try { res.json(await Technician.find().sort({ createdAt: -1 })); }
+  try { res.json(await Technician.find().populate('assignedCustomers', 'customerId companyName').sort({ createdAt: -1 })); }
   catch (err) { res.status(500).json({ message: err.message }); }
+});
+
+// Assign customers to a technician
+router.put('/:id/assign-customers', auth, async (req, res) => {
+  try {
+    const tech = await Technician.findByIdAndUpdate(
+      req.params.id,
+      { assignedCustomers: req.body.customerIds || [] },
+      { new: true }
+    ).populate('assignedCustomers', 'customerId companyName');
+    if (!tech) return res.status(404).json({ message: 'Not found' });
+    res.json(tech);
+  } catch (err) { res.status(400).json({ message: err.message }); }
 });
 router.get('/:id', auth, async (req, res) => {
   try {

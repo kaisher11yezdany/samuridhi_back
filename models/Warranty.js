@@ -11,6 +11,7 @@ const warrantySchema = new mongoose.Schema({
   coverage:   { type: String },
   value:      { type: String },
   renewalDate:{ type: String },
+  assignedTechnician: { type: mongoose.Schema.Types.ObjectId, ref: 'Technician' },
   status:     { type: String, enum: ['Active','Expiring Soon','Expired','Renewed'], default: 'Active' },
 }, { timestamps: true });
 

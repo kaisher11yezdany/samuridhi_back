@@ -4,13 +4,13 @@ const auth = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/', auth, async (req, res) => {
-  try { res.json(await Warranty.find().sort({ createdAt: -1 })); }
+  try { res.json(await Warranty.find().populate('assignedTechnician', 'techId name mobile').sort({ createdAt: -1 })); }
   catch (err) { res.status(500).json({ message: err.message }); }
 });
 router.post('/', auth, async (req, res) => {
   try {
     const count = await Warranty.countDocuments();
-    const doc = await Warranty.create({ ...req.body, warrantyId: `WR-${String(count+1).padStart(3,'0')}` });
+    const doc = await Warranty.create({ ...req.body, warrantyId: `SEPLAMC-${String(count+1).padStart(3,'0')}` });
     res.status(201).json(doc);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });

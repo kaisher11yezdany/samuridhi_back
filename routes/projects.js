@@ -16,7 +16,7 @@ router.get('/', auth, async (req, res) => {
     const scope = getScope(req.user, 'view');
     if (scope === 'none') return res.json([]);
     const filter = scope === 'own' ? { assignedUsers: req.user.id } : {};
-    res.json(await Project.find(filter).sort({ createdAt: -1 }));
+    res.json(await Project.find(filter).populate('assignedCustomer', 'customerId companyName city').sort({ createdAt: -1 }));
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 

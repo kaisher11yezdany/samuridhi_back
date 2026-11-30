@@ -4,13 +4,13 @@ const auth = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/', auth, async (req, res) => {
-  try { res.json(await Installation.find().sort({ createdAt: -1 })); }
+  try { res.json(await Installation.find().populate('assignedTechnician', 'techId name mobile').sort({ createdAt: -1 })); }
   catch (err) { res.status(500).json({ message: err.message }); }
 });
 router.post('/', auth, async (req, res) => {
   try {
     const count = await Installation.countDocuments();
-    const doc = await Installation.create({ ...req.body, installationId: `INST-${String(count+1).padStart(3,'0')}` });
+    const doc = await Installation.create({ ...req.body, installationId: `SEPLNI-${String(count+1).padStart(3,'0')}` });
     res.status(201).json(doc);
   } catch (err) { res.status(400).json({ message: err.message }); }
 });

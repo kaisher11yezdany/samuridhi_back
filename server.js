@@ -37,6 +37,7 @@ app.use('/api/reports',       require('./routes/reports'));
 app.use('/api/users',         require('./routes/users'));
 app.use('/api/settings',      require('./routes/settings'));
 app.use('/api/roles',         require('./routes/roles'));
+app.use('/api/payments',      require('./routes/payments'));
 
 // Customer app routes
 app.use('/api/customer-auth',   require('./routes/customerAuth').router);

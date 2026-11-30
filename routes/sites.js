@@ -4,7 +4,7 @@ const auth = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/', auth, async (req, res) => {
-  try { res.json(await Site.find().sort({ createdAt: -1 })); }
+  try { res.json(await Site.find().populate('assignedCustomer', 'customerId companyName city').populate('assignedProject', 'projectId projectName').sort({ createdAt: -1 })); }
   catch (err) { res.status(500).json({ message: err.message }); }
 });
 router.get('/:id', auth, async (req, res) => {
