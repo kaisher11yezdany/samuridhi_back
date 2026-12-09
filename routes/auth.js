@@ -40,4 +40,36 @@ router.get('/me', auth, async (req, res) => {
   }
 });
 
+// Update own profile (name, email, phone)
+router.put('/me', auth, async (req, res) => {
+  try {
+    const { name, email, phone } = req.body;
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { ...(name && { name }), ...(email !== undefined && { email }), ...(phone !== undefined && { phone }) },
+      { new: true }
+    ).select('-password');
+    await AuditLog.create({ user: user.name, role: user.role, action: 'Profile Updated', module: 'Authentication', target: `Username: ${user.username}`, ip: req.ip, severity: 'Info' });
+    res.json(user);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+// Change own password
+router.put('/me/password', auth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) return res.status(400).json({ message: 'Both current and new password are required' });
+    const user = await User.findById(req.user.id);
+    if (!(await user.matchPassword(currentPassword))) return res.status(401).json({ message: 'Current password is incorrect' });
+    user.password = newPassword;
+    await user.save();
+    await AuditLog.create({ user: user.name, role: user.role, action: 'Password Changed', module: 'Authentication', target: `Username: ${user.username}`, ip: req.ip, severity: 'Warning' });
+    res.json({ message: 'Password changed successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
